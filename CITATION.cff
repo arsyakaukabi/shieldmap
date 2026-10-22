@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below, together with the dataset. Licence: MIT, except src/shieldmap/ingest/xsec.py, which derives from the NIST XCOM program XCOM.f, keeps its non-commercial condition and is excluded from the MIT grant to that extent; see NOTICE. Data, documentation and figures: CC BY 4.0 (LICENSE-data)."
 type: software
-title: "shieldmap (v1.0)"
+title: "The price of practical requirements on photon shielding materials at nuclear facilities: a database-scale map of inorganic crystals"
 version: "1.0"
 date-released: "2026-10-19"
 license: MIT

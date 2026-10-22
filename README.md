@@ -1,6 +1,8 @@
 # shieldmap
 
-Software DOI: [10.5281/zenodo.23430637](https://doi.org/10.5281/zenodo.23430637) · Dataset DOI: [10.5281/zenodo.23457298](https://doi.org/10.5281/zenodo.23457298)
+Code and data for the article "The price of practical requirements on photon shielding materials at nuclear facilities: a database-scale map of inorganic crystals".
+
+Software DOI: [https://doi.org/10.5281/zenodo.23430637](https://doi.org/10.5281/zenodo.23430637) · Dataset DOI: [https://doi.org/10.5281/zenodo.23457298](https://doi.org/10.5281/zenodo.23457298)
 
 ## Installation
 
@@ -53,16 +55,16 @@ Only the derived tables that the commands above read (134 MB; listed in `data/RE
 
 ## Data sources
 
-- Materials Project, database version 2026.04.13: Horton et al., *Nat. Mater.* (2025), doi:10.1038/s41563-025-02272-0; Jain et al., *APL Mater.* 1, 011002 (2013), doi:10.1063/1.4812323.
-- NIST XCOM (Standard Reference Database 8): Berger et al. (2010), doi:10.18434/T48G6X.
-- NIST Standard Reference Database 126: Hubbell and Seltzer (2004), doi:10.18434/T4D01F.
-- Crystallography Open Database, revision 297631: Gražulis et al., *J. Appl. Cryst.* 42, 726 (2009), doi:10.1107/S0021889809016690.
+- Materials Project, database version 2026.04.13: Horton et al., *Nat. Mater.* (2025), [https://doi.org/10.1038/s41563-025-02272-0](https://doi.org/10.1038/s41563-025-02272-0); Jain et al., *APL Mater.* 1, 011002 (2013), [https://doi.org/10.1063/1.4812323](https://doi.org/10.1063/1.4812323).
+- NIST XCOM (Standard Reference Database 8): Berger et al. (2010), [https://doi.org/10.18434/T48G6X](https://doi.org/10.18434/T48G6X).
+- NIST Standard Reference Database 126: Hubbell and Seltzer (2004), [https://doi.org/10.18434/T4D01F](https://doi.org/10.18434/T4D01F).
+- Crystallography Open Database, revision 297631: Gražulis et al., *J. Appl. Cryst.* 42, 726 (2009), [https://doi.org/10.1107/S0021889809016690](https://doi.org/10.1107/S0021889809016690).
 - ENSDF (NNDC, Brookhaven National Laboratory): Browne and Tuli, *Nucl. Data Sheets* 114, 1849 (2013) (A = 60) and 108, 2173 (2007) (A = 137).
 - IEC 61267 qualities as tabulated in IAEA Technical Reports Series No. 457 (2007), Table 6.2.
-- SpekPy 2.5.4: Poludniowski et al., *Med. Phys.* 48, 3630 (2021), doi:10.1002/mp.14945; Bujila et al., *Phys. Med.* 75, 44 (2020).
+- SpekPy 2.5.4: Poludniowski et al., *Med. Phys.* 48, 3630 (2021), [https://doi.org/10.1002/mp.14945](https://doi.org/10.1002/mp.14945); Bujila et al., *Phys. Med.* 75, 44 (2020).
 - xraylib 4.3.0: Schoonjans et al., *Spectrochim. Acta B* 66, 776 (2011).
 - OpenMC 0.16.0: Romano et al., *Ann. Nucl. Energy* 82, 90 (2015); ENDF/B-VIII.0: Brown et al., *Nucl. Data Sheets* 148, 1 (2018).
-- pymatgen: Ong et al., *Comput. Mater. Sci.* 68, 314 (2013); mendeleev 1.3.0 (doi:10.5281/zenodo.5233823): crustal abundances from the CRC Handbook of Chemistry and Physics, 95th ed. (2014), and isotopic abundances, as distributed with mendeleev 1.3.0.
+- pymatgen: Ong et al., *Comput. Mater. Sci.* 68, 314 (2013); mendeleev 1.3.0 ([https://doi.org/10.5281/zenodo.5233823](https://doi.org/10.5281/zenodo.5233823)): crustal abundances from the CRC Handbook of Chemistry and Physics, 95th ed. (2014), and isotopic abundances, as distributed with mendeleev 1.3.0.
 
 This work uses data from the Materials Project (database version 2026.04.13), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); entries were filtered and transformed as described in the documentation, and ICSD collection codes were removed. Photon cross sections are derived from NIST Standard Reference Database 8 (XCOM) and air energy-absorption coefficients from NIST Standard Reference Database 126, National Institute of Standards and Technology; NIST is the source of these data, which are not redistributed here. Measured structures come from the Crystallography Open Database; we acknowledge the original authors of the structural data. Decay data come from the Evaluated Nuclear Structure Data File (National Nuclear Data Center, Brookhaven National Laboratory). Diagnostic radiation qualities follow IEC 61267, with half-value layers from IAEA Technical Reports Series No. 457; the IAEA is acknowledged as the source.
 
@@ -72,4 +74,4 @@ Code: MIT (`LICENSE`), except `src/shieldmap/ingest/xsec.py`, a port of NIST's X
 
 ## How to cite
 
-Cite the software (doi:10.5281/zenodo.23430637) and the dataset (doi:10.5281/zenodo.23457298); `CITATION.cff` has the details.
+Cite the software ([https://doi.org/10.5281/zenodo.23430637](https://doi.org/10.5281/zenodo.23430637)) and the dataset ([https://doi.org/10.5281/zenodo.23457298](https://doi.org/10.5281/zenodo.23457298)); `CITATION.cff` has the details.
