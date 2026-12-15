@@ -108,7 +108,7 @@ eligible entries (density of at least 1.0 g/cm3, defined energy above the hull, 
 column of the crystals table with the XCOM port. Measured densities and element abundances are carried over from
 the published table. `--compare` reports the largest difference to the published table per column. On an
 AMD Ryzen 5 7500F with 16 GB RAM (Windows 11, Python 3.12) the full build from saved documents takes
-BUILD_TIME; the download from the Materials Project adds about 2 minutes. The test suite runs `build` on 110
+about 10.5 minutes (629 s, one process); the download from the Materials Project adds about 2 minutes. The test suite runs `build` on 110
 saved documents.
 
 ## Tests

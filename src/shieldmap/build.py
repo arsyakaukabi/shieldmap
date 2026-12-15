@@ -435,7 +435,8 @@ def compare(new: pd.DataFrame, ref: pd.DataFrame) -> dict:
             rel = float(np.max(np.abs(a[both] - b[both]) / den)) if both.any() else 0.0
             out["max_rel_diff"][c] = {"max_rel": rel, "nan_mismatch": nan_mismatch}
         else:
-            bad = int((a.astype(str) != b.astype(str)).sum())
+            missing = a.isna().to_numpy() & b.isna().to_numpy()          # None and NaN both mean "no value"
+            bad = int(((a.astype(str) != b.astype(str)).to_numpy() & ~missing).sum())
             if bad:
                 out["mismatched_flags"][c] = bad
     return out
