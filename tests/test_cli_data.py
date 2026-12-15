@@ -68,17 +68,57 @@ def test_download_checksum(monkeypatch, tmp_path):
     """A downloaded file whose SHA-256 differs from the pinned one is rejected (no network: Zenodo is faked)."""
     src = tmp_path / "remote.parquet"
     src.write_bytes(b"not the table")
-    rec = {"doi": "10.5281/zenodo.0", "files": [{"key": data.CRYSTALS_FILE,
-                                                 "links": {"self": src.as_uri()}}]}
-    monkeypatch.setattr(data, "latest_record", lambda *a, **k: rec)
+    monkeypatch.setattr(data, "pinned_url", lambda name: src.as_uri())
+    rec = {"id": 1, "files": [{"key": data.CRYSTALS_FILE, "links": {"self": src.as_uri()}}]}
+    monkeypatch.setattr(data, "record_versions", lambda *a, **k: [rec])
     monkeypatch.delenv("SHIELDMAP_DATA_DIR", raising=False)
-    with pytest.raises(data.DataNotFound, match="SHA-256"):
+    with pytest.raises(data.DataNotFound, match="SHA-256") as e:
         data.crystals_path()
+    assert data.DATA_VERSION_DOI in str(e.value) and data.DATA_CONCEPT_DOI in str(e.value)
     rec["files"] = []
-    with pytest.raises(data.DataNotFound, match="has no file"):
+    with pytest.raises(data.DataNotFound, match="no published version holds"):
         data.crystals_path()
+
+
+def test_download_pinned_version_then_fallback(monkeypatch, tmp_path):
+    """The pinned version record is tried before the others; if it fails, any version holding a file with the
+    pinned SHA-256 is used, and files of another size are not downloaded."""
+    good = tmp_path / "good.parquet"
+    good.write_bytes(b"the pinned table")
+    other = tmp_path / "other.parquet"
+    other.write_bytes(b"a later table of another size")
+    monkeypatch.setitem(data.PINNED_SHA256, data.CRYSTALS_FILE, data.sha256_file(good))
+    monkeypatch.setitem(data.PINNED_SIZE, data.CRYSTALS_FILE, good.stat().st_size)
+    monkeypatch.delenv("SHIELDMAP_DATA_DIR", raising=False)
+    # 1. the pinned version works
+    monkeypatch.setattr(data, "pinned_url", lambda name: good.as_uri())
+    monkeypatch.setattr(data, "record_versions", lambda *a, **k: pytest.fail("versions read although not needed"))
+    p = data.crystals_path()
+    assert p.read_bytes() == good.read_bytes()
+    p.unlink()
+    # 2. the pinned version is missing: the versions are searched
+    monkeypatch.setattr(data, "pinned_url", lambda name: (tmp_path / "missing.parquet").as_uri())
+    recs = [{"id": 3, "files": [{"key": data.CRYSTALS_FILE, "size": other.stat().st_size,
+                                 "links": {"self": (tmp_path / "never-read").as_uri()}}]},
+            {"id": 2, "files": [{"key": data.CRYSTALS_FILE, "size": good.stat().st_size,
+                                 "links": {"self": good.as_uri()}}]}]
+    monkeypatch.setattr(data, "record_versions", lambda *a, **k: recs)
+    p = data.crystals_path()
+    assert p.read_bytes() == good.read_bytes()
+    p.unlink()
 
 
 def test_pinned_checksum_format():
     assert len(data.PINNED_SHA256[data.CRYSTALS_FILE]) == 64
     assert data.DATA_CONCEPT_DOI == "10.5281/zenodo.23430619"
+    assert data.DATA_VERSION_DOI == "10.5281/zenodo.25225449"
+    assert data.pinned_url(data.CRYSTALS_FILE) == ("https://zenodo.org/records/25225449/files/"
+                                                   "shieldmap_crystals.parquet?download=1")
+
+
+def test_damaged_table(tmp_path):
+    (tmp_path / data.CRYSTALS_FILE).write_bytes(b"\x00" * 1000)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with pytest.raises(data.DataNotFound, match="cannot read"):
+            sm.load_crystals(tmp_path)

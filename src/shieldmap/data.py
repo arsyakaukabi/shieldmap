@@ -4,10 +4,11 @@ Where the table is read from, in order:
 
 1. the ``data_dir`` argument of a function (a folder holding ``shieldmap_crystals.parquet``);
 2. the environment variable ``SHIELDMAP_DATA_DIR`` (same layout);
-3. the local cache, filled when the table is needed and not yet cached, from the latest version of the
-   data record
-   (concept DOI https://doi.org/10.5281/zenodo.23430619), with the file checked against the SHA-256 pinned in
-   this release of shieldmap.
+3. the local cache, filled when the table is needed and not yet cached. The file is downloaded from version 2.0 of
+   the data record, the version this release of shieldmap is pinned to (https://doi.org/10.5281/zenodo.25225449).
+   If that fails, the versions of the record (concept DOI https://doi.org/10.5281/zenodo.23430619) are searched
+   for a file with the same name and size, and it is kept only if its SHA-256 equals the pinned one. Later
+   versions of the data record therefore never change the numbers of this release.
 
 A table from 1 or 2 whose checksum differs from the pinned one is used with a warning (for example a table rebuilt
 with ``shieldmap build``); a download whose checksum differs is rejected.
@@ -27,10 +28,17 @@ from shieldmap._cache import USER_AGENT, cache_dir, download, sha256_file
 
 DATA_CONCEPT_DOI = "10.5281/zenodo.23430619"
 DATA_CONCEPT_RECID = "23430619"
+DATA_VERSION = "2.0"
+DATA_VERSION_DOI = "10.5281/zenodo.25225449"
+DATA_VERSION_RECID = "25225449"
 ZENODO_API = "https://zenodo.org/api/records/"
+ZENODO_RECORDS = "https://zenodo.org/records/"
 CRYSTALS_FILE = "shieldmap_crystals.parquet"
 PINNED_SHA256 = {
     CRYSTALS_FILE: "ff2f2498ea2f50e5d508cfffcbce1f51241d57fdde65339399d3e444d396afd0",
+}
+PINNED_SIZE = {
+    CRYSTALS_FILE: 74_370_688,
 }
 
 
@@ -77,36 +85,89 @@ def _check_local(p: Path) -> None:
     _checked[key] = stamp
 
 
-def latest_record(timeout: float = 60.0) -> dict:
-    """Metadata of the latest version of the data record (Zenodo REST API; the concept record id resolves to it)."""
-    req = urllib.request.Request(ZENODO_API + DATA_CONCEPT_RECID, headers={"User-Agent": USER_AGENT,
-                                                                           "Accept": "application/json"})
+def pinned_url(name: str) -> str:
+    """Download URL of a file in the version of the data record this release is pinned to."""
+    return f"{ZENODO_RECORDS}{DATA_VERSION_RECID}/files/{name}?download=1"
+
+
+def record_versions(timeout: float = 60.0) -> list[dict]:
+    """Metadata of the published versions of the data record (Zenodo REST API)."""
+    url = f"{ZENODO_API}{DATA_CONCEPT_RECID}/versions?allversions=true&size=100"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+        data = json.loads(r.read().decode("utf-8"))
+    return list(data.get("hits", {}).get("hits", []))
+
+
+def _files(rec: dict) -> list[dict]:
+    f = rec.get("files", [])
+    if isinstance(f, dict):                    # {"entries": {...}} in some API responses
+        f = list(f.get("entries", {}).values())
+    return list(f)
+
+
+def _keep_if_pinned(tmp: Path, name: str, dest: Path) -> bool:
+    if sha256_file(tmp) == PINNED_SHA256[name]:
+        os.replace(tmp, dest)
+        return True
+    tmp.unlink()
+    return False
 
 
 def fetch_from_zenodo(name: str, dest: Path) -> Path:
-    rec = latest_record()
-    files = {f["key"]: f for f in rec.get("files", [])}
-    if name not in files:
-        raise DataNotFound(f"the latest version of the data record (https://doi.org/{rec.get('doi')}) has no file "
-                           f"{name}; set SHIELDMAP_DATA_DIR to a folder holding it")
-    url = files[name]["links"]["self"]
+    """Download ``name`` into ``dest``: from the pinned version of the data record, else from any version of the
+    record that holds a file with the pinned SHA-256."""
     tmp = dest.with_name(dest.name + ".download")
-    download(url, tmp, timeout=600.0)
-    got = sha256_file(tmp)
-    if got != PINNED_SHA256[name]:
-        tmp.unlink()
-        raise DataNotFound(f"{name} in https://doi.org/{rec.get('doi')} has SHA-256 {got}, not the one pinned in this "
-                           "release of shieldmap; install a shieldmap release that matches that version of the data "
-                           "record, or set SHIELDMAP_DATA_DIR")
-    os.replace(tmp, dest)
-    return dest
+    problems = []
+    try:
+        download(pinned_url(name), tmp, timeout=600.0)
+        if _keep_if_pinned(tmp, name, dest):
+            return dest
+        problems.append(f"the file in version {DATA_VERSION} has a different SHA-256")
+    except OSError as e:
+        problems.append(f"version {DATA_VERSION} could not be read ({e})")
+    try:
+        versions = record_versions()
+    except (OSError, ValueError) as e:
+        versions = []
+        problems.append(f"the list of versions could not be read ({e})")
+    candidates = 0
+    for rec in versions:
+        for f in _files(rec):
+            if (f.get("key") or f.get("filename")) != name:
+                continue
+            size = f.get("size", f.get("filesize"))
+            if size is not None and int(size) != PINNED_SIZE[name]:
+                continue
+            candidates += 1
+            url = (f.get("links") or {}).get("self") or f"{ZENODO_RECORDS}{rec.get('id')}/files/{name}?download=1"
+            try:
+                download(url, tmp, timeout=600.0)
+            except OSError as e:
+                problems.append(f"record {rec.get('id')} could not be read ({e})")
+                continue
+            if _keep_if_pinned(tmp, name, dest):
+                return dest
+            problems.append(f"the file in record {rec.get('id')} has a different SHA-256")
+    if versions and not candidates:
+        problems.append(f"no published version holds {name} of the pinned size")
+    raise DataNotFound(
+        f"could not download {name} with the SHA-256 pinned in this release of shieldmap "
+        f"({PINNED_SHA256[name][:12]}...) from version {DATA_VERSION} of the data record "
+        f"(https://doi.org/{DATA_VERSION_DOI}) or from any version of the record "
+        f"(https://doi.org/{DATA_CONCEPT_DOI}): {'; '.join(problems)}. Download the file by hand and set "
+        "SHIELDMAP_DATA_DIR (or data_dir= / --data-dir) to the folder holding it")
 
 
 @lru_cache(maxsize=4)
 def _read(path: str, columns: tuple | None) -> pd.DataFrame:
-    return pd.read_parquet(path, columns=list(columns) if columns else None)
+    try:
+        return pd.read_parquet(path, columns=list(columns) if columns else None)
+    except (KeyError, ImportError):
+        raise
+    except Exception as e:  # pyarrow raises its own error types for damaged files
+        raise DataNotFound(f"cannot read {path} as the crystals table ({type(e).__name__}: {e}); delete it to "
+                           "download it again, or point SHIELDMAP_DATA_DIR to a good copy") from None
 
 
 def load_crystals(data_dir: str | os.PathLike | None = None, columns=None) -> pd.DataFrame:
