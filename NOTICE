@@ -6,8 +6,9 @@ The evaluation in this file (XCOM.f main program, labels 220-600, and the subrou
 line-by-line port of XCOM.f, the program distributed with the NIST XCOM photon cross-section database (NIST
 Standard Reference Database 8). The header of XCOM.f states: "Copyright 1999, Martin J. Berger. Permission is
 given to use the program for non-commercial purposes." To the extent that it derives from XCOM.f, xcom.py is
-excluded from the MIT grant in LICENSE and carries the same non-commercial condition. Everything else in src/
-and tests/ is under the MIT licence.
+excluded from the MIT grant in LICENSE and carries the same non-commercial condition (SPDX identifier
+LicenseRef-XCOM-NonCommercial, text in LICENSES/LicenseRef-XCOM-NonCommercial.txt; the licence expression of the
+package is MIT AND LicenseRef-XCOM-NonCommercial). Everything else in src/ and tests/ is under the MIT licence.
 
 2. NIST data (not redistributed)
 

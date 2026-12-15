@@ -8,8 +8,8 @@ version = "2.0.0"
 description = "Narrow-beam photon attenuation of inorganic crystals and the price of practical requirements on shielding materials"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
-license = "MIT"
-license-files = ["LICENSE", "NOTICE", "LICENSE-data"]
+license = "MIT AND LicenseRef-XCOM-NonCommercial"
+license-files = ["LICENSE", "NOTICE", "LICENSE-data", "LICENSES/LicenseRef-XCOM-NonCommercial.txt"]
 authors = [
   { name = "Mohamad Arsya Kaukabi" },
   { name = "Oki Ade Putra" },
@@ -45,8 +45,10 @@ shieldmap = "shieldmap.cli:main"
 
 [project.urls]
 Repository = "https://github.com/arsyakaukabi/shieldmap"
-"Software DOI" = "https://doi.org/10.5281/zenodo.23430636"
-"Data DOI" = "https://doi.org/10.5281/zenodo.23430619"
+"Software DOI (2.0.0)" = "https://doi.org/10.5281/zenodo.25225453"
+"Software DOI (all versions)" = "https://doi.org/10.5281/zenodo.23430636"
+"Data DOI (2.0)" = "https://doi.org/10.5281/zenodo.25225449"
+"Data DOI (all versions)" = "https://doi.org/10.5281/zenodo.23430619"
 
 [tool.setuptools.packages.find]
 where = ["src"]

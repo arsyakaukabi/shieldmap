@@ -1,17 +1,26 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below, together with the data record. Licence: MIT, except src/shieldmap/xcom.py, which ports the evaluation of the NIST XCOM program XCOM.f, keeps its non-commercial condition and is excluded from the MIT grant to that extent; see NOTICE. Bundled data and test fixtures: CC BY 4.0 (LICENSE-data)."
+message: "Licence: MIT AND LicenseRef-XCOM-NonCommercial. src/shieldmap/xcom.py, which every attenuation result uses, ports the evaluation of the NIST XCOM program XCOM.f and may be used for non-commercial purposes only (LICENSES/LicenseRef-XCOM-NonCommercial.txt, NOTICE); the rest of the code is MIT, and the bundled data and test fixtures are CC BY 4.0 (LICENSE-data). If you use this software, please cite this version as below, together with the data record."
 type: software
 title: "shieldmap"
 abstract: "Narrow-beam photon attenuation of inorganic crystals from NIST XCOM cross sections, and queries of the map of 151,655 Materials Project crystals: ranking for a source and a set of practical requirements, frontier crystals, and the price of each requirement."
 version: "2.0.0"
 date-released: "2026-12-15"
+# SPDX licence expression: MIT AND LicenseRef-XCOM-NonCommercial. CFF 1.2.0 accepts only identifiers of the SPDX
+# licence list in 'license', so the non-commercial part is given by 'license-url' and the message above.
 license: MIT
+license-url: "https://github.com/arsyakaukabi/shieldmap/blob/v2.0.0/LICENSES/LicenseRef-XCOM-NonCommercial.txt"
 repository-code: "https://github.com/arsyakaukabi/shieldmap"
-doi: "10.5281/zenodo.23430636"
+doi: "10.5281/zenodo.25225453"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25225453"
+    description: "Software, version 2.0.0 (version DOI)"
   - type: doi
     value: "10.5281/zenodo.23430636"
     description: "Software, all versions (concept DOI)"
+  - type: doi
+    value: "10.5281/zenodo.25225449"
+    description: "Data record, version 2.0 (the version this release reads)"
   - type: doi
     value: "10.5281/zenodo.23430619"
     description: "Data record, all versions (concept DOI)"
@@ -32,9 +41,10 @@ authors:
     orcid: "https://orcid.org/0009-0005-8170-1806"
     affiliation: "Department of Physics, Faculty of Science and Mathematics, Diponegoro University, Semarang 50275, Indonesia"
 references:
-  - type: dataset
+  - type: data
     title: "shieldmap data"
-    doi: "10.5281/zenodo.23430619"
+    version: "2.0"
+    doi: "10.5281/zenodo.25225449"
     authors:
       - family-names: "Kaukabi"
         given-names: "Mohamad Arsya"

@@ -1,0 +1,13 @@
+LicenseRef-XCOM-NonCommercial
+
+Applies to: src/shieldmap/xcom.py, to the extent that it derives from XCOM.f.
+
+src/shieldmap/xcom.py ports the evaluation of XCOM.f (main program, labels 220-600, and the subroutines
+SCOF/BSPOL/BLIN), the program distributed with the NIST XCOM photon cross-section database (NIST Standard
+Reference Database 8). The header of XCOM.f states:
+
+    Copyright 1999, Martin J. Berger. Permission is given to use the program for non-commercial purposes.
+
+To that extent xcom.py is excluded from the MIT licence of shieldmap and may be used for non-commercial purposes
+only. Every attenuation result of shieldmap is computed with xcom.py. For commercial use, ask the copyright holder
+for permission. See NOTICE.
