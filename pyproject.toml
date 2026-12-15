@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "2.0.0"
 description = "Narrow-beam photon attenuation of inorganic crystals and the price of practical requirements on shielding materials"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
-license = { text = "MIT (see LICENSE and NOTICE)" }
+license = "MIT"
+license-files = ["LICENSE", "NOTICE", "LICENSE-data"]
 authors = [
   { name = "Mohamad Arsya Kaukabi" },
   { name = "Oki Ade Putra" },
