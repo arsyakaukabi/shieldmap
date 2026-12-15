@@ -91,26 +91,44 @@ def canonical(name: str) -> str:
                      "'661.657 keV'")
 
 
+ENERGY_RANGE_KEV = (1.0, 100000.0)       # supported range of shieldmap (the XCOM element files go further)
+
+
 def parse_energy(text: str) -> float | None:
-    m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(kev|mev)?\s*", text.lower())
+    """'100 keV', '1.25 MeV', '100' (keV) or '-5 keV' as keV; None if the text is not an energy."""
+    m = re.fullmatch(r"\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*(kev|mev)?\s*", text.lower())
     if not m:
         return None
     e = float(m.group(1))
     return e * 1000.0 if m.group(2) == "mev" else e
 
 
+def check_energy(energy_keV) -> float:
+    """The energy as a float in keV, or ValueError if it is not positive or outside the supported range."""
+    try:
+        e = float(energy_keV)
+    except (TypeError, ValueError):
+        raise ValueError(f"energy must be a number in keV, got {energy_keV!r}") from None
+    if not e > 0:
+        raise ValueError(f"energy must be positive, got {e:g} keV")
+    lo, hi = ENERGY_RANGE_KEV
+    if not lo <= e <= hi:
+        raise ValueError(f"energy {e:g} keV is outside the supported range of shieldmap (1 keV to 100 MeV)")
+    return e
+
+
 def get(source: str | None = None, energy_keV: float | None = None) -> Source:
     """A Source from a name ('Cs-137', 'RQR6', 'RQR8_th16', '1 MeV') or a single energy in keV."""
     if (source is None) == (energy_keV is None):
         raise ValueError("give exactly one of source or energy_keV")
+    if source is not None and not isinstance(source, str):
+        raise TypeError("source must be a string such as 'Cs-137' or '100 keV'; use energy_keV= for a number")
     if source is not None:
         e = parse_energy(source)
         if e is not None:
             energy_keV = e
     if energy_keV is not None:
-        e = float(energy_keV)
-        if not 1.0 <= e <= 100000.0:
-            raise ValueError("energy outside 1 keV - 100 MeV (the XCOM range)")
+        e = check_energy(energy_keV)
         return Source(name=f"{e:g} keV", kind="line", energy_keV=np.array([e]), fluence=np.array([1.0]))
     name = canonical(source)
     meta = _meta()[name]

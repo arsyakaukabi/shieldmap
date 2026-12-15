@@ -50,6 +50,7 @@ class Requirements:
     fully_oxidised: bool = False         # anions only O and F; other elements in positive states, charge-balanced
     min_icsd_entries: int | None = None  # at least this many ICSD entries matched
     exclude_hydrogen: bool = False       # no H
+    cubic: bool = False                  # crystal_system == 'Cubic'
     max_e_hull: float = 0.05             # eV/atom, threshold of 'stable'
 
     def active(self) -> list[str]:
@@ -88,6 +89,10 @@ class Requirements:
             m &= df["n_icsd_entries"].to_numpy(int) >= self.min_icsd_entries
         if self.exclude_hydrogen:
             m &= ~df["contains_hydrogen"].to_numpy(bool)
+        if self.cubic:
+            if "crystal_system" not in df.columns:
+                raise ValueError("requirement 'cubic' needs the crystal_system column, which this table lacks")
+            m &= (df["crystal_system"].astype(str).str.capitalize() == "Cubic").to_numpy(bool)
         return m
 
 
@@ -113,38 +118,109 @@ PRACTICAL = Requirements(non_radioactive=True, lead_free=True, stable=True, obse
 NONE = Requirements()
 
 
+ACCEPTED_FORMS = ("non_radioactive, lead_free, stable, observed, band_gap>=X (eV), abundance>=X (ppm), "
+                  "exclude=W,Bi, fully_oxidised, icsd_entries>=N, no_hydrogen, e_hull<=X, cubic; the data-record "
+                  "spellings band_gap>=3.1eV, abundance>=1ppm and exclude_W are accepted too")
+_NUM = r"(\d+(?:\.\d*)?|\.\d+)"
+
+
 def parse_requirement(text: str) -> dict:
     """One requirement as Requirements field values: 'lead_free', 'band_gap>=3.1', 'abundance>=1', 'exclude=W',
-    'icsd_entries>=3', 'e_hull<=0.1', 'non_radioactive', 'stable', 'observed', 'fully_oxidised', 'no_hydrogen'."""
+    'icsd_entries>=3', 'e_hull<=0.1', 'non_radioactive', 'stable', 'observed', 'fully_oxidised', 'no_hydrogen',
+    'cubic'. The spellings of the data record ('band_gap>=3.1eV', 'abundance>=1ppm', 'exclude_W') are accepted."""
+    if not isinstance(text, str):
+        raise TypeError(f"a requirement is a string such as 'band_gap>=3.1', got {type(text).__name__}")
     t = text.strip().replace(" ", "").lower()
     simple = {"non_radioactive": "non_radioactive", "lead_free": "lead_free", "stable": "stable",
               "observed": "observed", "fully_oxidised": "fully_oxidised", "fully_oxidized": "fully_oxidised",
-              "no_hydrogen": "exclude_hydrogen", "exclude_hydrogen": "exclude_hydrogen"}
+              "no_hydrogen": "exclude_hydrogen", "exclude_hydrogen": "exclude_hydrogen", "cubic": "cubic"}
     if t in simple:
         return {simple[t]: True}
-    m = re.fullmatch(r"(band_gap|abundance|icsd_entries)>=([\d.]+)", t)
+    if t in ("practical", "none"):
+        raise ValueError(f"{text.strip()!r} is a set, not a single requirement; price its parts (non_radioactive, "
+                         "lead_free, stable, observed) or use it as the given set (--given / given=)")
+    m = re.fullmatch(rf"band_gap>={_NUM}(?:ev)?", t)
     if m:
-        key = {"band_gap": "min_band_gap_eV", "abundance": "min_abundance_ppm", "icsd_entries": "min_icsd_entries"}
-        val = int(m.group(2)) if m.group(1) == "icsd_entries" else float(m.group(2))
-        return {key[m.group(1)]: val}
-    m = re.fullmatch(r"e_hull<=([\d.]+)", t)
+        return {"min_band_gap_eV": float(m.group(1))}
+    m = re.fullmatch(rf"abundance>={_NUM}(?:ppm)?", t)
+    if m:
+        return {"min_abundance_ppm": float(m.group(1))}
+    m = re.fullmatch(r"icsd_entries>=(\d+)", t)
+    if m:
+        return {"min_icsd_entries": int(m.group(1))}
+    m = re.fullmatch(rf"e_hull<={_NUM}(?:ev(?:/atom)?)?", t)
     if m:
         return {"stable": True, "max_e_hull": float(m.group(1))}
-    m = re.fullmatch(r"exclude=([a-z,]+)", t)
+    m = re.fullmatch(r"exclude(?:=|_)([a-z,]+)", text.strip().replace(" ", ""), flags=re.IGNORECASE)
     if m:
-        return {"exclude_elements": tuple(e.capitalize() for e in m.group(1).split(",") if e)}
-    raise ValueError(f"cannot read requirement {text!r}")
+        return {"exclude_elements": _element_symbols(m.group(1), text)}
+    raise ValueError(f"cannot read requirement {text!r}; accepted: {ACCEPTED_FORMS}")
+
+
+def _element_symbols(text: str, original: str) -> tuple[str, ...]:
+    from shieldmap import elements
+    known = set(elements.symbols())
+    out = []
+    for e in text.split(","):
+        if not e:
+            continue
+        s = e.capitalize()
+        if s not in known:
+            raise ValueError(f"unknown element symbol {e!r} in requirement {original!r}")
+        out.append(s)
+    if not out:
+        raise ValueError(f"no element given in requirement {original!r}")
+    return tuple(out)
 
 
 def requirements_from(items) -> Requirements:
-    """Requirements from a list of requirement strings (or 'practical')."""
+    """Exactly the set named by a list of requirement strings ('practical' adds the practical set; 'none' adds
+    nothing). A single string is read as a list of one."""
+    if isinstance(items, str):
+        items = [items]
     r = NONE
     for it in items:
-        if it.strip().lower() == "practical":
+        if not isinstance(it, str):
+            raise TypeError(f"a requirement is a string such as 'band_gap>=3.1', got {type(it).__name__}")
+        key = it.strip().lower()
+        if key == "practical":
             r = _union(r, PRACTICAL)
+        elif key == "none":
+            continue
         else:
             r = _add(r, parse_requirement(it))
     return r
+
+
+def as_requirements(requirements) -> Requirements:
+    """The set used by select, rank and frontier.
+
+    A Requirements object (PRACTICAL, NONE, requirements_from([...])) is used as it is. A string or a list of
+    strings adds to the practical set, as ``shieldmap query -r`` does; include 'none' to start from no requirement
+    instead ('none' alone: every crystal).
+    """
+    if isinstance(requirements, Requirements):
+        return requirements
+    if isinstance(requirements, str):
+        requirements = [requirements]
+    if isinstance(requirements, (list, tuple)):
+        items = list(requirements)
+        if any(not isinstance(i, str) for i in items):
+            raise TypeError("requirements must be a Requirements object, a string or a list of strings")
+        if any(i.strip().lower() == "none" for i in items):
+            return requirements_from(items)
+        return _union(PRACTICAL, requirements_from(items))
+    raise TypeError("requirements must be a Requirements object, a string or a list of strings, "
+                    f"not {type(requirements).__name__}")
+
+
+def as_given(given) -> Requirements:
+    """The given set of price(): a Requirements object, or exactly the set named by a string or list of strings."""
+    if isinstance(given, Requirements):
+        return given
+    if isinstance(given, (str, list, tuple)):
+        return requirements_from(given)
+    raise TypeError(f"given must be a Requirements object, a string or a list of strings, not {type(given).__name__}")
 
 
 def _add(r: Requirements, kv: dict) -> Requirements:
@@ -277,13 +353,16 @@ def _hydrogen_rule(col: Column, basis: str, exclude_hydrogen) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------- select / rank
-def select(requirements: Requirements = PRACTICAL, *, polymorphs: str = "selected", artefact_screened: bool = True,
+def select(requirements=PRACTICAL, *, polymorphs: str = "selected", artefact_screened: bool = True,
            df: pd.DataFrame | None = None, data_dir=None) -> pd.DataFrame:
     """Crystals that meet the requirements.
 
+    requirements: a Requirements object (used as it is), or a string or list of strings that add to the practical
+    set (include 'none' to start from no requirement); see :func:`as_requirements`.
     polymorphs: 'selected' (one entry per composition: the lowest-energy ICSD-matched entry, else the lowest-energy
     entry; the map's rule), 'lowest_energy' (the lowest-energy entry per composition) or 'all'.
     """
+    requirements = as_requirements(requirements)
     df = load_crystals(data_dir) if df is None else df
     return df[_mask(df, requirements, polymorphs, artefact_screened)]
 
@@ -324,11 +403,18 @@ def pb_reference(col: Column, df: pd.DataFrame | None = None) -> float:
     return x if col.basis == "thickness" else x * PB_DENSITY
 
 
-def rank(source: str | None = None, basis: str = "thickness", requirements: Requirements = PRACTICAL, *,
+def rank(source: str | None = None, basis: str = "thickness", requirements=PRACTICAL, *,
          energy_keV: float | None = None, n: int = 10, transmission: float = 0.01, pb_target_mm: float | None = None,
          density: str = "point", polymorphs: str = "selected", artefact_screened: bool = True,
          exclude_hydrogen="auto", data_dir=None, df: pd.DataFrame | None = None) -> pd.DataFrame:
-    """The n best crystals meeting the requirements, with q and q relative to lead."""
+    """The n best crystals meeting the requirements, with q and q relative to lead.
+
+    requirements: a Requirements object (used as it is), or a string or list of strings that add to the practical
+    set (include 'none' to start from no requirement); see :func:`as_requirements`.
+    """
+    requirements = as_requirements(requirements)
+    if isinstance(n, bool) or not isinstance(n, (int, np.integer)) or n < 1:
+        raise ValueError(f"n must be a whole number of at least 1, got {n!r}")
     df = load_crystals(data_dir) if df is None else df
     q, col = requirement_values(df, source, basis, energy_keV=energy_keV, transmission=transmission,
                                 pb_target_mm=pb_target_mm, density=density)
@@ -371,12 +457,14 @@ class Frontier:
                 f"[{self.source}, {self.basis}; {self.requirements}; {self.n_candidates} candidates]")
 
 
-def frontier(source: str | None = None, basis: str = "thickness", requirements: Requirements = PRACTICAL, *,
+def frontier(source: str | None = None, basis: str = "thickness", requirements=PRACTICAL, *,
              energy_keV: float | None = None, transmission: float = 0.01, pb_target_mm: float | None = None,
              density: str = "point", polymorphs: str = "selected", artefact_screened: bool = True,
              exclude_hydrogen="auto", data_dir=None, df: pd.DataFrame | None = None) -> Frontier:
     """The frontier crystal (smallest q) of the crystals meeting the requirements.
 
+    requirements: a Requirements object (used as it is), or a string or list of strings that add to the practical
+    set (include 'none' to start from no requirement); see :func:`as_requirements`.
     exclude_hydrogen='auto' applies the map's rule: on the mass-thickness basis at 0.8 MeV and above (Co-60),
     hydrogen-containing crystals are excluded, because there hydrogen-rich entries such as the liquid NH3.H2O
     set the frontier.
@@ -414,15 +502,17 @@ class Price:
                 f"{100 * self.price:.3g} % ({wo.formula} {wo.value:.4g} -> {w.formula} {w.value:.4g} {w.unit})")
 
 
-def price(requirement: str, given: Requirements = PRACTICAL, source: str | None = None, basis: str = "thickness", *,
+def price(requirement: str, given=PRACTICAL, source: str | None = None, basis: str = "thickness", *,
           energy_keV: float | None = None, transmission: float = 0.01, pb_target_mm: float | None = None,
           density: str = "point", polymorphs: str = "selected", artefact_screened: bool = True,
           exclude_hydrogen="auto", data_dir=None, df: pd.DataFrame | None = None) -> Price:
     """Price of one requirement given the rest of a set: q*(given with it) / q*(given without it) - 1.
 
     For a requirement that is part of ``given`` (e.g. 'lead_free' in PRACTICAL) this is the drop-one price; for one
-    that is not (e.g. 'band_gap>=3.1') it is the price of adding it to ``given``.
+    that is not (e.g. 'band_gap>=3.1') it is the price of adding it to ``given``. ``given`` is the whole set: a
+    Requirements object, or a string or list of strings read with :func:`requirements_from`.
     """
+    given = as_given(given)
     kv = parse_requirement(requirement)
     with_r = _add(given, kv)
     without_r = _remove(with_r, kv)

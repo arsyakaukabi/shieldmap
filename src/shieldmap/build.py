@@ -451,7 +451,7 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument("--retrieved", default=None, help="retrieval date of --mp-json (YYYY-MM-DD)")
     p.add_argument("--reference-dir", default=None,
                    help="folder of the published crystals table, for the measured densities and the element "
-                        "abundances (default: --data-dir rules: SHIELDMAP_DATA_DIR, else download)")
+                        "abundances (default: SHIELDMAP_DATA_DIR, else download)")
     p.add_argument("--limit", type=int, default=None, help="keep only N documents (a quick test)")
     p.add_argument("--no-csv", action="store_true", help="write the Parquet file only")
     p.add_argument("--compare", action="store_true", help="report differences to the reference table")
