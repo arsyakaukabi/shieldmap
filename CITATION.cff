@@ -1,19 +1,27 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below, together with the dataset. Licence: MIT, except src/shieldmap/ingest/xsec.py, which derives from the NIST XCOM program XCOM.f, keeps its non-commercial condition and is excluded from the MIT grant to that extent; see NOTICE. Data, documentation and figures: CC BY 4.0 (LICENSE-data)."
+message: "If you use this software, please cite it as below, together with the data record. Licence: MIT, except src/shieldmap/xcom.py, which ports the evaluation of the NIST XCOM program XCOM.f, keeps its non-commercial condition and is excluded from the MIT grant to that extent; see NOTICE. Bundled data and test fixtures: CC BY 4.0 (LICENSE-data)."
 type: software
-title: "The price of practical requirements on photon shielding materials at nuclear facilities: a database-scale map of inorganic crystals"
-version: "1.0"
-date-released: "2026-10-19"
+title: "shieldmap"
+abstract: "Narrow-beam photon attenuation of inorganic crystals from NIST XCOM cross sections, and queries of the map of 151,655 Materials Project crystals: ranking for a source and a set of practical requirements, frontier crystals, and the price of each requirement."
+version: "2.0.0"
+date-released: "2026-12-15"
 license: MIT
 repository-code: "https://github.com/arsyakaukabi/shieldmap"
-doi: "10.5281/zenodo.23430637"
+doi: "10.5281/zenodo.23430636"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.23430637"
-    description: "Software (this repository, v1.0)"
+    value: "10.5281/zenodo.23430636"
+    description: "Software, all versions (concept DOI)"
   - type: doi
-    value: "10.5281/zenodo.23457298"
-    description: "Dataset: map, headline tables and Monte Carlo records"
+    value: "10.5281/zenodo.23430619"
+    description: "Data record, all versions (concept DOI)"
+keywords:
+  - radiation shielding
+  - photon attenuation
+  - XCOM
+  - Materials Project
+  - gamma rays
+  - diagnostic X-rays
 authors:
   - family-names: "Kaukabi"
     given-names: "Mohamad Arsya"
@@ -23,3 +31,12 @@ authors:
     given-names: "Oki Ade"
     orcid: "https://orcid.org/0009-0005-8170-1806"
     affiliation: "Department of Physics, Faculty of Science and Mathematics, Diponegoro University, Semarang 50275, Indonesia"
+references:
+  - type: dataset
+    title: "shieldmap data"
+    doi: "10.5281/zenodo.23430619"
+    authors:
+      - family-names: "Kaukabi"
+        given-names: "Mohamad Arsya"
+      - family-names: "Putra"
+        given-names: "Oki Ade"

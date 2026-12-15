@@ -1,0 +1,157 @@
+{
+ "_note": "X-ray beam spectra: SpekPy 2.5.4 tube spectra matched to the half-value layer (HVL1) of the IEC 61267 RQR qualities (IAEA TRS-457 Table 6.2); fluence per quadrature piece in xray_spectra.csv. Radionuclide lines: ENSDF (Nuclear Data Sheets 108, 2173 and 114, 1849).",
+ "beams": {
+  "RQR5_th10": {
+   "kind": "xray",
+   "quality": "RQR5",
+   "tube_voltage_kV": 70.0,
+   "anode_angle_deg": 10.0,
+   "total_al_filtration_mm": 2.7362315179417447,
+   "hvl1_target_mm_al": 2.58,
+   "hvl1_spekpy_mm_al": 2.579999903886482,
+   "mean_energy_keV": 40.06962650519924,
+   "n_pieces": 376
+  },
+  "RQR5_th12": {
+   "kind": "xray",
+   "quality": "RQR5",
+   "tube_voltage_kV": 70.0,
+   "anode_angle_deg": 12.0,
+   "total_al_filtration_mm": 2.8483690843783345,
+   "hvl1_target_mm_al": 2.58,
+   "hvl1_spekpy_mm_al": 2.5800000894236472,
+   "mean_energy_keV": 40.02332349390102,
+   "n_pieces": 376
+  },
+  "RQR5_th16": {
+   "kind": "xray",
+   "quality": "RQR5",
+   "tube_voltage_kV": 70.0,
+   "anode_angle_deg": 16.0,
+   "total_al_filtration_mm": 3.0014283446428167,
+   "hvl1_target_mm_al": 2.58,
+   "hvl1_spekpy_mm_al": 2.580000039493764,
+   "mean_energy_keV": 39.9591065036363,
+   "n_pieces": 376
+  },
+  "RQR6_th10": {
+   "kind": "xray",
+   "quality": "RQR6",
+   "tube_voltage_kV": 80.0,
+   "anode_angle_deg": 10.0,
+   "total_al_filtration_mm": 2.834507482774033,
+   "hvl1_target_mm_al": 3.01,
+   "hvl1_spekpy_mm_al": 3.010000109721703,
+   "mean_energy_keV": 43.81556486120155,
+   "n_pieces": 420
+  },
+  "RQR6_th12": {
+   "kind": "xray",
+   "quality": "RQR6",
+   "tube_voltage_kV": 80.0,
+   "anode_angle_deg": 12.0,
+   "total_al_filtration_mm": 2.966657345244798,
+   "hvl1_target_mm_al": 3.01,
+   "hvl1_spekpy_mm_al": 3.0100000495980743,
+   "mean_energy_keV": 43.77052874711457,
+   "n_pieces": 420
+  },
+  "RQR6_th16": {
+   "kind": "xray",
+   "quality": "RQR6",
+   "tube_voltage_kV": 80.0,
+   "anode_angle_deg": 16.0,
+   "total_al_filtration_mm": 3.147189380353393,
+   "hvl1_target_mm_al": 3.01,
+   "hvl1_spekpy_mm_al": 3.010000015999627,
+   "mean_energy_keV": 43.71082146414556,
+   "n_pieces": 420
+  },
+  "RQR8_th10": {
+   "kind": "xray",
+   "quality": "RQR8",
+   "tube_voltage_kV": 100.0,
+   "anode_angle_deg": 10.0,
+   "total_al_filtration_mm": 3.0632050830128135,
+   "hvl1_target_mm_al": 3.97,
+   "hvl1_spekpy_mm_al": 3.970000143446765,
+   "mean_energy_keV": 50.56735155872613,
+   "n_pieces": 508
+  },
+  "RQR8_th12": {
+   "kind": "xray",
+   "quality": "RQR8",
+   "tube_voltage_kV": 100.0,
+   "anode_angle_deg": 12.0,
+   "total_al_filtration_mm": 3.2326367078097085,
+   "hvl1_target_mm_al": 3.97,
+   "hvl1_spekpy_mm_al": 3.9700000403596807,
+   "mean_energy_keV": 50.52750153660996,
+   "n_pieces": 508
+  },
+  "RQR8_th16": {
+   "kind": "xray",
+   "quality": "RQR8",
+   "tube_voltage_kV": 100.0,
+   "anode_angle_deg": 16.0,
+   "total_al_filtration_mm": 3.4647294159035598,
+   "hvl1_target_mm_al": 3.97,
+   "hvl1_spekpy_mm_al": 3.9700000049963537,
+   "mean_energy_keV": 50.475130061775694,
+   "n_pieces": 508
+  },
+  "RQR9_th10": {
+   "kind": "xray",
+   "quality": "RQR9",
+   "tube_voltage_kV": 120.0,
+   "anode_angle_deg": 10.0,
+   "total_al_filtration_mm": 3.3214351411173553,
+   "hvl1_target_mm_al": 5.0,
+   "hvl1_spekpy_mm_al": 5.000000117461019,
+   "mean_energy_keV": 56.39175772786542,
+   "n_pieces": 595
+  },
+  "RQR9_th12": {
+   "kind": "xray",
+   "quality": "RQR9",
+   "tube_voltage_kV": 120.0,
+   "anode_angle_deg": 12.0,
+   "total_al_filtration_mm": 3.5305917206990927,
+   "hvl1_target_mm_al": 5.0,
+   "hvl1_spekpy_mm_al": 5.000000014054387,
+   "mean_energy_keV": 56.33517559038684,
+   "n_pieces": 595
+  },
+  "RQR9_th16": {
+   "kind": "xray",
+   "quality": "RQR9",
+   "tube_voltage_kV": 120.0,
+   "anode_angle_deg": 16.0,
+   "total_al_filtration_mm": 3.819105985187723,
+   "hvl1_target_mm_al": 5.0,
+   "hvl1_spekpy_mm_al": 5.0000000000865565,
+   "mean_energy_keV": 56.25539688757374,
+   "n_pieces": 595
+  },
+  "Cs-137": {
+   "kind": "radionuclide",
+   "lines_keV": [
+    661.657
+   ],
+   "intensity_per_decay": [
+    0.851
+   ]
+  },
+  "Co-60": {
+   "kind": "radionuclide",
+   "lines_keV": [
+    1173.228,
+    1332.492
+   ],
+   "intensity_per_decay": [
+    0.9985,
+    0.999826
+   ]
+  }
+ }
+}

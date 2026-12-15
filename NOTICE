@@ -1,27 +1,42 @@
 shieldmap: licence notice
 
-1. src/shieldmap/ingest/xsec.py
+1. src/shieldmap/xcom.py
 
-The evaluation path in this file (main program, labels 220-600, and the subroutines SCOF/BSPOL/BLIN) is a
+The evaluation in this file (XCOM.f main program, labels 220-600, and the subroutines SCOF/BSPOL/BLIN) is a
 line-by-line port of XCOM.f, the program distributed with the NIST XCOM photon cross-section database (NIST
 Standard Reference Database 8). The header of XCOM.f states: "Copyright 1999, Martin J. Berger. Permission is
-given to use the program for non-commercial purposes." To the extent that it derives from XCOM.f, xsec.py is
-excluded from the MIT grant in LICENSE and carries the same non-commercial condition. Everything else in src/,
-scripts/, tests/, paper/*.py and docs/figures/*.py is under the MIT licence.
+given to use the program for non-commercial purposes." To the extent that it derives from XCOM.f, xcom.py is
+excluded from the MIT grant in LICENSE and carries the same non-commercial condition. Everything else in src/
+and tests/ is under the MIT licence.
 
-2. Upstream data
+2. NIST data (not redistributed)
 
-No raw upstream file is redistributed. The NIST XCOM package, the NIST SRD 126 tables, the Materials Project
-snapshot, the Crystallography Open Database archive, the ENSDF distribution, the ENDF/B-VIII.0 library and the
-IAEA TRS-457 report are fetched from their providers and verified by SHA-256 (scripts/fetch_raw.py,
-config/sources/*.yaml). The NIST SRD 126 air table and test fixtures, and the per-element crustal abundances
-(CRC Handbook via mendeleev), are restored by scripts/restore_nist_srd126.py and
-scripts/restore_crustal_abundance.py. ICSD collection codes are not distributed; only the Materials Project's
-ICSD-match flag and the number of ICSD codes it lists per entry appear.
+The XCOM element files (XCOM.tar.gz) and the NIST SRD 126 table for dry air are NIST Standard Reference Data,
+copyright of the U.S. Secretary of Commerce on behalf of the United States of America; they may not be
+reproduced, stored or transmitted without permission (https://www.nist.gov/srd/public-law,
+https://www.nist.gov/open/license). shieldmap does not include them: src/shieldmap/nist.py downloads them from
+NIST when they are needed, shows these terms, checks them by SHA-256 and keeps them in the user's cache. The
+tests use synthetic stand-ins unless SHIELDMAP_NETWORK_TESTS=1.
 
-3. Derived tables
+3. Bundled data (CC BY 4.0, LICENSE-data)
 
-Compound-level tables derived from these sources are distributed under CC BY 4.0 (LICENSE-data) with the
-attribution in README.md. NIST is the source of the photon cross sections and air energy-absorption
-coefficients from which the compound-level values were computed.
+src/shieldmap/package_data/:
+  elements.csv        atomic masses (pymatgen), radioactive and noble-gas flags
+  xray_spectra.csv    RQR5/6/8/9 tube spectra at 10, 12 and 16 degrees computed with SpekPy 2.5.4 (Poludniowski
+                      et al., Med. Phys. 48, 3630, 2021), matched to the half-value layers of IAEA TRS-457 Table
+                      6.2 (the IAEA is acknowledged as the source)
+  sources.json        beam metadata and the Cs-137 and Co-60 lines and intensities (ENSDF, National Nuclear Data
+                      Center, Brookhaven National Laboratory)
+  density_cells.csv   the density-model cells (median DFT density bias per ICSD status, density range, compound
+                      class and stability), from
+                      Materials Project densities and Crystallography Open Database structures
 
+tests/fixtures/:
+  mp_summary_sample.jsonl.gz       110 Materials Project summary documents (database release 2026.04.13;
+                                   CC BY 4.0; ICSD collection codes replaced by placeholders)
+  ci_data/shieldmap_crystals.parquet  131 rows of the crystals table of the data record
+                                   (https://doi.org/10.5281/zenodo.23430619; CC BY 4.0)
+
+This work uses data from the Materials Project (https://doi.org/10.1063/1.4812323), licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/); the entries were filtered and transformed. Measured structures
+come from the Crystallography Open Database; we acknowledge the original authors of the structural data.

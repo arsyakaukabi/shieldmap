@@ -1,63 +1,74 @@
-"""Skip, rather than fail, the tests whose inputs are not part of this repository.
-
-Not shipped (licence audit, README "What is in data/"): raw upstream inputs under data/raw/, intermediates that only
-`python -m shieldmap.build` or the analysis stages rebuild (most of data/interim/, data/processed/, data/phase2-4d/),
-the NIST SRD 126 fixtures and air table (scripts/restore_nist_srd126.py), the per-element crustal abundances
-(scripts/restore_crustal_abundance.py) and files outside the repository. A test that stops on one of these is
-reported as skipped with the missing input named; every other failure is reported as a failure.
-"""
+import os
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import pytest
-import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data"
-SRD126 = ROOT / "config" / "sources" / "nist_srd126.yaml"
-CRUSTAL = ROOT / "config" / "sources" / "crustal_abundance.yaml"
+FIXTURES = Path(__file__).parent / "fixtures"
+CI_TABLE = FIXTURES / "ci_data" / "shieldmap_crystals.parquet"
 
 
-def _block_missing(path: Path, key: str) -> bool:
-    try:
-        return key not in (yaml.safe_load(path.read_text(encoding="utf-8")).get("data") or {})
-    except OSError:
-        return True
+def pytest_collection_modifyitems(config, items):
+    net = os.environ.get("SHIELDMAP_NETWORK_TESTS") == "1"
+    full = bool(os.environ.get("SHIELDMAP_DATA_DIR"))
+    for it in items:
+        if "network" in it.keywords and not net:
+            it.add_marker(pytest.mark.skip(reason="network test (set SHIELDMAP_NETWORK_TESTS=1)"))
+        if "fulldata" in it.keywords and not full:
+            it.add_marker(pytest.mark.skip(reason="needs the full crystals table (set SHIELDMAP_DATA_DIR)"))
 
 
-SRD126_ABSENT = _block_missing(SRD126, "air")
-CRUSTAL_ABSENT = _block_missing(CRUSTAL, "abundance_ppm")
+@pytest.fixture(autouse=True)
+def _isolated_cache(tmp_path_factory, monkeypatch):
+    """Tests never touch the user's cache unless SHIELDMAP_CACHE_DIR is set explicitly."""
+    if not os.environ.get("SHIELDMAP_CACHE_DIR"):
+        monkeypatch.setenv("SHIELDMAP_CACHE_DIR", str(tmp_path_factory.getbasetemp() / "cache"))
 
 
-NOT_SHIPPED = [ROOT / "data", ROOT / "reports", ROOT / "config" / "phase4a"]
+@pytest.fixture(scope="session")
+def ci_table() -> pd.DataFrame:
+    return pd.read_parquet(CI_TABLE)
 
 
-def _reason(exc) -> str | None:
-    if exc.errisinstance(FileNotFoundError):
-        missing = getattr(exc.value, "filename", None)
-        if missing:
-            p = Path(str(missing)).resolve()
-            if ROOT not in p.parents or any(p == d or d in p.parents for d in NOT_SHIPPED) \
-                    or p.name.startswith("srd126_"):
-                return f"input not in this repository (see README): {missing}"
-        return None
-    text = str(exc.value)
-    stripped = exc.errisinstance(KeyError) and text in ("'data'", "'air'", "'abundance_ppm'")
-    if SRD126_ABSENT and (stripped or (exc.errisinstance(AssertionError) and (
-            "nist_srd126.yaml#data.air" in text or "nist_srd126: missing data" in text))):
-        return "NIST SRD 126 air table not restored (python scripts/restore_nist_srd126.py)"
-    if CRUSTAL_ABSENT and (stripped or (exc.errisinstance(AssertionError) and (
-            "crustal_abundance.yaml#" in text or "crustal_abundance: missing data" in text))):
-        return "crustal abundances not restored (python scripts/restore_crustal_abundance.py)"
-    return None
+@pytest.fixture(scope="session")
+def full_table() -> pd.DataFrame:
+    d = os.environ.get("SHIELDMAP_DATA_DIR")
+    if not d:
+        pytest.skip("needs the full crystals table (set SHIELDMAP_DATA_DIR)")
+    return pd.read_parquet(Path(d) / "shieldmap_crystals.parquet")
 
 
-@pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(item, call):
-    outcome = yield
-    rep = outcome.get_result()
-    exc = call.excinfo
-    if rep.failed and exc is not None:
-        why = _reason(exc)
-        if why:
-            rep.outcome = "skipped"
-            rep.longrepr = (str(item.path), item.location[1] or 0, f"Skipped: {why}")
+@pytest.fixture(params=["ci", "full"])
+def table(request) -> pd.DataFrame:
+    if request.param == "ci":
+        return request.getfixturevalue("ci_table")
+    return request.getfixturevalue("full_table")
+
+
+class FakeXcom:
+    """Synthetic element cross sections (no NIST data): mu/rho = a_Z (E/100 keV)^-1.5 + 0.05 + 0.001 Z."""
+
+    def mu_rho(self, z, energy_keV, coherent=True):
+        e = np.atleast_1d(np.asarray(energy_keV, dtype=float))
+        return (1e-3 * z ** 1.3) * (e / 100.0) ** -1.5 + 0.05 + 0.001 * z + (0.002 if coherent else 0.0)
+
+    def compound_mu_rho(self, w, energy_keV, coherent=True):
+        e = np.atleast_1d(np.asarray(energy_keV, dtype=float))
+        out = np.zeros(e.size)
+        for z in np.flatnonzero(w) + 1:
+            out += w[z - 1] * self.mu_rho(int(z), e, coherent)
+        return out
+
+
+FAKE_AIR = (np.geomspace(3.2029, 20000.0, 60), np.geomspace(150.0, 0.02, 60))
+
+
+@pytest.fixture
+def fake_xcom():
+    return FakeXcom()
+
+
+@pytest.fixture
+def fake_air():
+    return FAKE_AIR

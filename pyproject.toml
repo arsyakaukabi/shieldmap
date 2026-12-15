@@ -1,33 +1,62 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "shieldmap"
-version = "1.0.0"
-description = "shieldmap"
-requires-python = ">=3.12,<3.13"
+version = "2.0.0"
+description = "Narrow-beam photon attenuation of inorganic crystals and the price of practical requirements on shielding materials"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT (see LICENSE and NOTICE)" }
+authors = [
+  { name = "Mohamad Arsya Kaukabi" },
+  { name = "Oki Ade Putra" },
+]
+keywords = ["radiation shielding", "photon attenuation", "XCOM", "Materials Project", "gamma rays", "X-rays"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Operating System :: OS Independent",
+]
 dependencies = [
-    "mp-api",
-    "pymatgen",
-    "spekpy",
-    "numpy",
-    "scipy",
-    "pandas",
-    "pyarrow",
-    "pyyaml",
-    "pytest",
-    "matplotlib",
-    "python-dotenv",
-    "pypdf",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.1",
+  "pyarrow>=14",
 ]
 
 [project.optional-dependencies]
-fixtures = ["mendeleev"]
-check = ["xraylib"]
+build = [
+  "mp-api>=0.45",
+  "pymatgen>=2024.6.10",
+]
+test = [
+  "pytest>=8",
+]
 
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+[project.scripts]
+shieldmap = "shieldmap.cli:main"
+
+[project.urls]
+Repository = "https://github.com/arsyakaukabi/shieldmap"
+"Software DOI" = "https://doi.org/10.5281/zenodo.23430636"
+"Data DOI" = "https://doi.org/10.5281/zenodo.23430619"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+shieldmap = ["package_data/*.csv", "package_data/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+  "network: needs internet access (NIST downloads); skipped unless SHIELDMAP_NETWORK_TESTS=1",
+  "fulldata: needs the full crystals table (SHIELDMAP_DATA_DIR); skipped when it is not set",
+  "build: needs the optional build dependencies (pymatgen)",
+]

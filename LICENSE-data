@@ -1,10 +1,9 @@
-The data, derived tables, documentation (docs/, except the Python scripts in docs/figures/, which are under MIT)
-and the figures and number definitions in paper/ in this repository are
-licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence,
+The bundled data in src/shieldmap/package_data/, the test fixtures in tests/fixtures/ and the documentation
+(README.md, CHANGELOG.md) in this repository are licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence,
 https://creativecommons.org/licenses/by/4.0/
 Copyright (c) 2026 Mohamad Arsya Kaukabi and Oki Ade Putra.
 
-Third-party inputs keep their own terms (README.md, "Data sources", and NOTICE). Raw upstream files are
+Third-party inputs keep their own terms (README.md, "Sources", and NOTICE). Raw upstream files are
 not redistributed here. The full legal code of CC BY 4.0 follows (retrieved from
 https://creativecommons.org/licenses/by/4.0/legalcode.txt).
 
