@@ -1,4 +1,4 @@
-"""Numbers published with the map (manuscript Table 1, text and the headline table of the data record).
+"""Numbers published with the map (Table 1 and text of the article).
 
 Each price case: (source, basis, requirement, given, exclude_hydrogen, value, printed, frontier without -> with).
 ``value`` is the published value at full precision (fraction, not %); ``printed`` is the number as printed in the

@@ -92,7 +92,7 @@ def attenuation(material: str, density: float | None = None, *, source: str | No
     pb_target_mm   instead of transmission: the transmission of this thickness of lead (11.34 g/cm3) for the same
                    beam; default 0.35 for the X-ray beams, as in query() and price()
     """
-    if match_lead_mm is not None:             # name used by shieldmap 2.0.0; kept as an alias
+    if match_lead_mm is not None:             # alias of pb_target_mm
         if pb_target_mm is not None:
             raise ValueError("give pb_target_mm or match_lead_mm, not both")
         pb_target_mm = match_lead_mm

@@ -1,4 +1,4 @@
-"""The build pipeline on a small sample of Materials Project documents (tests/fixtures/mp_summary_sample.jsonl.gz).
+"""``shieldmap build`` on a small sample of Materials Project documents (tests/fixtures/mp_summary_sample.jsonl.gz).
 
 Offline: synthetic cross sections replace NIST XCOM, so the physics columns are checked for shape and order, and
 every other column against the published table. With network access (SHIELDMAP_NETWORK_TESTS=1) the real NIST data

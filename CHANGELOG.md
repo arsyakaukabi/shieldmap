@@ -2,9 +2,7 @@
 
 ## 2.0.0 (2026-12-15)
 
-shieldmap is now an installable package with a small API and a command-line tool. The paper-reproduction
-repository of version 1.0 is kept unchanged under the tag `v1.0` and in the software record
-https://doi.org/10.5281/zenodo.23430637.
+shieldmap is now an installable package with a small API and a command-line tool.
 
 ### Added
 
@@ -35,11 +33,10 @@ https://doi.org/10.5281/zenodo.23430637.
   frontier, thickness and density quoted in the article from the full table.
 - Continuous integration on Linux, Windows and macOS without network access or credentials.
 
-### Removed
+### Changed
 
-- The paper pipeline (stage modules, Monte Carlo helpers, figure and table scripts), the shipped derived
-  tables, the manuscript sources and the reproduction guide. They remain in version 1.0; the tables the article
-  quotes are in the data record.
+- The tables of the map are distributed in the data record (https://doi.org/10.5281/zenodo.25225449); the
+  package reads the crystals table from it.
 
 ### Unchanged
 

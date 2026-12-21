@@ -63,7 +63,7 @@ def test_thickness_text(table, case):
     assert _printed(float(q[0]), printed)
 
 
-def test_transparency_price_headline(table):
+def test_transparency_price(table):
     """135 % (thickness) and 5.0 % (mass thickness) at Cs-137, 130 % (thickness) at Co-60."""
     cs_t = sm.price("band_gap>=3.1", source="Cs-137", basis="thickness", df=table).price
     cs_m = sm.price("band_gap>=3.1", source="Cs-137", basis="mass_thickness", df=table).price

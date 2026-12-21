@@ -25,7 +25,7 @@ def _source_args(p: argparse.ArgumentParser) -> None:
 
 def _pb_target_args(p: argparse.ArgumentParser, help_text: str) -> None:
     p.add_argument("--pb-target-mm", type=float, default=None, metavar="MM", help=help_text)
-    # name used by shieldmap 2.0.0 for 'attenuation'; kept as a hidden alias
+    # hidden alias of --pb-target-mm for 'attenuation'
     p.add_argument("--match-lead-mm", dest="match_lead_mm", type=float, default=None, help=argparse.SUPPRESS)
 
 

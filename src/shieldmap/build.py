@@ -18,7 +18,7 @@ Steps
     x the transmission of 0.25/0.35/0.50 mm Pb), air-kerma weighted, solved exactly.
 
 Run time for the full set (about 152 000 entries) on one desktop core: the MP download takes a few minutes, the
-requirement solving most of the time (see README, "Rebuilding the table"). ``--limit`` builds a small subset.
+requirement solving most of the time (see README, "Rebuilding the crystals table"). ``--limit`` builds a small subset.
 """
 from __future__ import annotations
 
