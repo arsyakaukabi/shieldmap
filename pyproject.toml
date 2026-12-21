@@ -45,7 +45,7 @@ shieldmap = "shieldmap.cli:main"
 
 [project.urls]
 Repository = "https://github.com/arsyakaukabi/shieldmap"
-"Software DOI (2.0.0)" = "https://doi.org/10.5281/zenodo.25225453"
+"Software DOI (2.0.0)" = "https://doi.org/10.5281/zenodo.25468152"
 "Software DOI (all versions)" = "https://doi.org/10.5281/zenodo.23430636"
 "Data DOI (2.0)" = "https://doi.org/10.5281/zenodo.25225449"
 "Data DOI (all versions)" = "https://doi.org/10.5281/zenodo.23430619"

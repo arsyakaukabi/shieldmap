@@ -10,10 +10,10 @@ date-released: "2026-12-15"
 license: MIT
 license-url: "https://github.com/arsyakaukabi/shieldmap/blob/v2.0.0/LICENSES/LicenseRef-XCOM-NonCommercial.txt"
 repository-code: "https://github.com/arsyakaukabi/shieldmap"
-doi: "10.5281/zenodo.25225453"
+doi: "10.5281/zenodo.25468152"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25225453"
+    value: "10.5281/zenodo.25468152"
     description: "Software, version 2.0.0 (version DOI)"
   - type: doi
     value: "10.5281/zenodo.23430636"

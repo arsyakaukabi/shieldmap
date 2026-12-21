@@ -214,7 +214,7 @@ half-value layers from IAEA TRS-457; the IAEA is acknowledged as the source.
 ## How to cite
 
 Cite this version of the software, shieldmap 2.0.0,
-[https://doi.org/10.5281/zenodo.25225453](https://doi.org/10.5281/zenodo.25225453) (all versions:
+[https://doi.org/10.5281/zenodo.25468152](https://doi.org/10.5281/zenodo.25468152) (all versions:
 [https://doi.org/10.5281/zenodo.23430636](https://doi.org/10.5281/zenodo.23430636)), and the data record it reads,
 version 2.0, [https://doi.org/10.5281/zenodo.25225449](https://doi.org/10.5281/zenodo.25225449) (all versions:
 [https://doi.org/10.5281/zenodo.23430619](https://doi.org/10.5281/zenodo.23430619)); `CITATION.cff` has the
